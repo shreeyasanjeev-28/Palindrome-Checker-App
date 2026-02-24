@@ -1,19 +1,38 @@
 public class PalindromeCheckerApp {
 
-    public static final String APP_NAME    = "Palindrome Checker";
-    public static final String APP_VERSION = "1.0.0";
 
+    private static final String INPUT_STRING = "madam";
 
     public static void main(String[] args) {
-        displayWelcome();
-        System.out.println("\nProceeding to the next use case...");
+        System.out.println("=== UC2: Hardcoded Palindrome Check ===\n");
 
+        System.out.println("Input String: \"" + INPUT_STRING + "\"");
+
+        boolean isPalindrome = checkPalindrome(INPUT_STRING);
+        printResult(INPUT_STRING, isPalindrome);
+
+        System.out.println("\nProgram exiting...");
     }
 
-    private static void displayWelcome() {
-        System.out.println("======================================");
-        System.out.println("       Welcome to " + APP_NAME);
-        System.out.println("       Version: " + APP_VERSION);
-        System.out.println("======================================");
+    private static boolean checkPalindrome(String str) {
+        String normalized = str.toLowerCase();
+
+        String reversed = new StringBuilder(normalized).reverse().toString();
+
+        if (normalized.equals(reversed)) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    private static void printResult(String str, boolean result) {
+        System.out.print("Result: \"" + str + "\" is ");
+
+        if (result) {
+            System.out.println("a PALINDROME.");
+        } else {
+            System.out.println("NOT a palindrome.");
+        }
     }
 }
