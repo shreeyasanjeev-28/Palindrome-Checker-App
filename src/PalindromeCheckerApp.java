@@ -1,214 +1,107 @@
 public class PalindromeCheckerApp {
 
-    private static class Node {
-        char data;
-        Node next;
-
-        Node(char data) {
-            this.data = data;
-            this.next = null;
-        }
-
-        @Override
-        public String toString() {
-            return "'" + data + "'";
-        }
-    }
-
 
     private static final String INPUT_STRING = "racecar";
 
-
     public static void main(String[] args) {
-        System.out.println("=== UC8: Singly Linked List Palindrome Check ===\n");
+        System.out.println("=== UC9: Recursive Palindrome Check ===\n");
 
-         System.out.println("Input String: \"" + INPUT_STRING + "\"");
+        System.out.println("Input String: \"" + INPUT_STRING + "\"");
 
         String normalized = INPUT_STRING.toLowerCase();
         System.out.println("Normalized String: \"" + normalized + "\"");
 
-        Node head = stringToLinkedList(normalized);
-        System.out.println("\n--- Phase 1: String to Linked List ---");
-        System.out.println("Linked List: " + linkedListToString(head));
-        printLinkedListVisual(head);
-
-        System.out.println("\n--- Phase 2: Find Middle (Fast & Slow Pointers) ---");
-        Node middle = findMiddle(head);
-        System.out.println("Middle Node: " + middle + " (at position " + getPosition(head, middle) + ")");
-
-        System.out.println("\n--- Phase 3: Reverse Second Half In-Place ---");
-        Node secondHalf = reverseLinkedList(middle);
-        System.out.println("Reversed Second Half: " + linkedListToString(secondHalf));
-        printLinkedListVisual(head);
-
-        System.out.println("\n--- Phase 4: Compare Halves ---");
-        boolean isPalindrome = compareHalves(head, secondHalf);
-
+        System.out.println("\n--- Phase 1: Recursive Palindrome Check ---");
+        boolean isPalindrome = isPalindromeRecursive(normalized, 0, normalized.length() - 1);
 
         displayResult(INPUT_STRING, isPalindrome);
+
+        System.out.println("\n--- Phase 2: Call Stack Visualization ---");
+        demonstrateCallStack(normalized);
 
         System.out.println("\nProgram exiting...");
     }
 
-
-    private static Node stringToLinkedList(String str) {
-        if (str == null || str.isEmpty()) {
-            return null;
+    private static boolean isPalindromeRecursive(String str, int start, int end) {
+        // BASE CONDITION 1: If start and end meet or cross, it's a palindrome
+        if (start >= end) {
+            System.out.printf("  Base Case: start(%d) >= end(%d) → TRUE%n", start, end);
+            return true;
         }
 
-        Node head = new Node(str.charAt(0));
-        Node current = head;
+        char startChar = str.charAt(start);
+        char endChar = str.charAt(end);
 
-        for (int i = 1; i < str.length(); i++) {
-            Node newNode = new Node(str.charAt(i));
-            current.next = newNode;
-            current = newNode;
+        System.out.printf("  Recursive Case: comparing str[%d]='%c' with str[%d]='%c'%n",
+                start, startChar, end, endChar);
+
+        if (startChar != endChar) {
+            System.out.printf("  Mismatch: '%c' != '%c' → FALSE%n", startChar, endChar);
+            return false;
         }
 
-        return head;
+        System.out.printf("  Match: '%c' == '%c' → Recursing with start=%d, end=%d%n",
+                startChar, endChar, start + 1, end - 1);
+
+        return isPalindromeRecursive(str, start + 1, end - 1);
     }
 
 
-    private static Node findMiddle(Node head) {
-        if (head == null) {
-            return null;
+    private static void demonstrateCallStack(String str) {
+        System.out.println("\nCall Stack Execution for \"" + str + "\":\n");
+        System.out.println("┌─────────────────────────────────────────────────────────────────┐");
+        System.out.println("│                    CALL STACK (LIFO)                           │");
+        System.out.println("├─────────────────────────────────────────────────────────────────┤");
+        System.out.println("│                                                                 │");
+
+        int length = str.length();
+        int mid = length / 2;
+
+        for (int i = 0; i <= mid; i++) {
+            char startChar = str.charAt(i);
+            char endChar = str.charAt(length - 1 - i);
+            System.out.printf("│  PUSH: isPalindrome(str, start=%d, end=%d)  '%c' vs '%c'%n",
+                    i, length - 1 - i, startChar, endChar);
         }
 
-        Node slow = head;
-        Node fast = head;
+        System.out.println("│                                                                 │");
+        System.out.println("│  ... (middle reached, now unwinding the stack) ...             │");
+        System.out.println("│                                                                 │");
 
-        System.out.println("Fast/Slow Pointer Traversal:");
-        System.out.println("  Start: slow=" + head + ", fast=" + head);
-
-        while (fast.next != null && fast.next.next != null) {
-            slow = slow.next;
-            fast = fast.next.next;
-            System.out.printf("  Step:   slow=%s, fast=%s%n",
-                    slow, fast);
+        for (int i = mid; i >= 0; i--) {
+            char startChar = str.charAt(i);
+            char endChar = str.charAt(length - 1 - i);
+            System.out.printf("│  POP:  isPalindrome(str, start=%d, end=%d)  '%c' == '%c' ✓%n",
+                    i, length - 1 - i, startChar, endChar);
         }
 
-        System.out.printf("  End:    slow=%s (middle found)%n", slow);
-        return slow;
+        System.out.println("│                                                                 │");
+        System.out.println("└─────────────────────────────────────────────────────────────────┘");
+        System.out.println("\nResult: All comparisons passed → PALINDROME");
     }
 
 
-    private static Node reverseLinkedList(Node head) {
-        Node prev = null;
-        Node current = head;
-        Node next = null;
+    private static boolean isPalindromeIterative(String str) {
+        int left = 0;
+        int right = str.length() - 1;
 
-        System.out.println("\nReversal Process:");
-        int step = 0;
-
-        while (current != null) {
-            next = current.next;
-            current.next = prev;
-            System.out.printf("  Step %d: current=%s, prev=%s, next=%s, list=%s%n",
-                    step++, current, prev,
-                    next != null ? next : "null",
-                    linkedListToString(current));
-            prev = current;
-            current = next;
-        }
-
-        System.out.println("Reversed List Head: " + prev);
-        return prev;
-    }
-
-
-    private static boolean compareHalves(Node firstHalf, Node secondHalf) {
-        System.out.println("\nComparison Table:");
-        System.out.println("+--------+--------+--------+");
-        System.out.println("| First  | Second | Match? |");
-        System.out.println("+--------+--------+--------+");
-
-        Node first = firstHalf;
-        Node second = secondHalf;
-        boolean allMatch = true;
-        int step = 0;
-
-        while (second != null) {
-            boolean match = (first.data == second.data);
-            if (!match) {
-                allMatch = false;
+        while (left < right) {
+            if (str.charAt(left) != str.charAt(right)) {
+                return false;
             }
-
-            System.out.printf("| '%c'    | '%c'    | %-6s |%n",
-                    first.data, second.data, match ? "✓" : "✗");
-
-            if (!match) {
-                System.out.printf("    → Mismatch: first='%c' vs second='%c'%n",
-                        first.data, second.data);
-            }
-
-            first = first.next;
-            second = second.next;
-            step++;
+            left++;
+            right--;
         }
-
-        System.out.println("+--------+--------+--------+");
-        System.out.println("All comparisons matched: " + allMatch);
-
-        return allMatch;
-    }
-
-
-    private static String linkedListToString(Node head) {
-        if (head == null) {
-            return "[]";
-        }
-
-        StringBuilder sb = new StringBuilder("[");
-        Node current = head;
-
-        while (current != null) {
-            sb.append(current.data);
-            if (current.next != null) {
-                sb.append(" -> ");
-            }
-            current = current.next;
-        }
-
-        sb.append("]");
-        return sb.toString();
-    }
-
-
-    private static void printLinkedListVisual(Node head) {
-        System.out.print("  Visual: ");
-        Node current = head;
-
-        while (current != null) {
-            System.out.print("[ " + current.data + " ]");
-            if (current.next != null) {
-                System.out.print(" → ");
-            }
-            current = current.next;
-        }
-        System.out.println(" → null");
-    }
-
-
-    private static int getPosition(Node head, Node target) {
-        int pos = 0;
-        Node current = head;
-        while (current != null) {
-            if (current == target) {
-                return pos;
-            }
-            current = current.next;
-            pos++;
-        }
-        return -1;
+        return true;
     }
 
     private static void displayResult(String str, boolean isPalindrome) {
         System.out.print("\nResult: \"" + str + "\" is ");
 
         if (isPalindrome) {
-            System.out.println("a PALINDROME.");
+            System.out.println("Palindrome");
         } else {
-            System.out.println("NOT a palindrome.");
+            System.out.println("Not a Palindrome");
         }
     }
 }
