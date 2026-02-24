@@ -1,100 +1,206 @@
-import java.util.ArrayDeque;
-import java.util.Deque;
-
 public class PalindromeCheckerApp {
+
+    private static class Node {
+        char data;
+        Node next;
+
+        Node(char data) {
+            this.data = data;
+            this.next = null;
+        }
+
+        @Override
+        public String toString() {
+            return "'" + data + "'";
+        }
+    }
+
 
     private static final String INPUT_STRING = "racecar";
 
 
     public static void main(String[] args) {
-        System.out.println("=== UC7: Deque-Based Palindrome Check ===\n");
+        System.out.println("=== UC8: Singly Linked List Palindrome Check ===\n");
 
-        System.out.println("Input String: \"" + INPUT_STRING + "\"");
+         System.out.println("Input String: \"" + INPUT_STRING + "\"");
 
         String normalized = INPUT_STRING.toLowerCase();
         System.out.println("Normalized String: \"" + normalized + "\"");
 
-        boolean isPalindrome = checkPalindromeWithDeque(normalized);
+        Node head = stringToLinkedList(normalized);
+        System.out.println("\n--- Phase 1: String to Linked List ---");
+        System.out.println("Linked List: " + linkedListToString(head));
+        printLinkedListVisual(head);
+
+        System.out.println("\n--- Phase 2: Find Middle (Fast & Slow Pointers) ---");
+        Node middle = findMiddle(head);
+        System.out.println("Middle Node: " + middle + " (at position " + getPosition(head, middle) + ")");
+
+        System.out.println("\n--- Phase 3: Reverse Second Half In-Place ---");
+        Node secondHalf = reverseLinkedList(middle);
+        System.out.println("Reversed Second Half: " + linkedListToString(secondHalf));
+        printLinkedListVisual(head);
+
+        System.out.println("\n--- Phase 4: Compare Halves ---");
+        boolean isPalindrome = compareHalves(head, secondHalf);
+
 
         displayResult(INPUT_STRING, isPalindrome);
 
         System.out.println("\nProgram exiting...");
     }
 
-    private static boolean checkPalindromeWithDeque(String str) {
-        Deque<Character> deque = new ArrayDeque<>();
 
-        System.out.println("\n--- Phase 1: Inserting Characters into Deque ---\n");
-
-        System.out.println("Adding characters to Deque:");
-        for (int i = 0; i < str.length(); i++) {
-            char currentChar = str.charAt(i);
-            deque.addLast(currentChar);
-            System.out.printf("  addLast('%c') → Deque: %s%n", currentChar, dequeToString(deque));
+    private static Node stringToLinkedList(String str) {
+        if (str == null || str.isEmpty()) {
+            return null;
         }
 
-        System.out.println("\nDeque after insertion: " + dequeToString(deque));
-        System.out.println("Front element: '" + deque.getFirst() + "'");
-        System.out.println("Rear element: '" + deque.getLast() + "'");
+        Node head = new Node(str.charAt(0));
+        Node current = head;
 
-        System.out.println("\n--- Phase 2: Comparing Front vs Rear ---\n");
-        System.out.println("Deque: Double Ended Queue - can remove from both ends");
+        for (int i = 1; i < str.length(); i++) {
+            Node newNode = new Node(str.charAt(i));
+            current.next = newNode;
+            current = newNode;
+        }
+
+        return head;
+    }
+
+
+    private static Node findMiddle(Node head) {
+        if (head == null) {
+            return null;
+        }
+
+        Node slow = head;
+        Node fast = head;
+
+        System.out.println("Fast/Slow Pointer Traversal:");
+        System.out.println("  Start: slow=" + head + ", fast=" + head);
+
+        while (fast.next != null && fast.next.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+            System.out.printf("  Step:   slow=%s, fast=%s%n",
+                    slow, fast);
+        }
+
+        System.out.printf("  End:    slow=%s (middle found)%n", slow);
+        return slow;
+    }
+
+
+    private static Node reverseLinkedList(Node head) {
+        Node prev = null;
+        Node current = head;
+        Node next = null;
+
+        System.out.println("\nReversal Process:");
+        int step = 0;
+
+        while (current != null) {
+            next = current.next;
+            current.next = prev;
+            System.out.printf("  Step %d: current=%s, prev=%s, next=%s, list=%s%n",
+                    step++, current, prev,
+                    next != null ? next : "null",
+                    linkedListToString(current));
+            prev = current;
+            current = next;
+        }
+
+        System.out.println("Reversed List Head: " + prev);
+        return prev;
+    }
+
+
+    private static boolean compareHalves(Node firstHalf, Node secondHalf) {
         System.out.println("\nComparison Table:");
-        System.out.println("+--------+--------+--------+--------+--------+");
-        System.out.println("| Step   | Front  | Rear   | Match? | Size   |");
-        System.out.println("+--------+--------+--------+--------+--------+");
+        System.out.println("+--------+--------+--------+");
+        System.out.println("| First  | Second | Match? |");
+        System.out.println("+--------+--------+--------+");
 
+        Node first = firstHalf;
+        Node second = secondHalf;
         boolean allMatch = true;
         int step = 0;
 
-        while (deque.size() > 1) {
-            char frontChar = deque.removeFirst();
-            char rearChar = deque.removeLast();
-            step++;
-
-            boolean match = (frontChar == rearChar);
+        while (second != null) {
+            boolean match = (first.data == second.data);
             if (!match) {
                 allMatch = false;
             }
 
-            int remainingSize = deque.size();
-            System.out.printf("| %-6d | '%c'    | '%c'    | %-6s | %-6d |%n",
-                    step, frontChar, rearChar, match ? "✓" : "✗", remainingSize);
+            System.out.printf("| '%c'    | '%c'    | %-6s |%n",
+                    first.data, second.data, match ? "✓" : "✗");
 
             if (!match) {
-                System.out.printf("    → Mismatch: Front='%c' vs Rear='%c'%n",
-                        frontChar, rearChar);
+                System.out.printf("    → Mismatch: first='%c' vs second='%c'%n",
+                        first.data, second.data);
             }
+
+            first = first.next;
+            second = second.next;
+            step++;
         }
 
-        System.out.println("+--------+--------+--------+--------+--------+");
-
-        if (deque.size() == 1) {
-            System.out.printf("  → Single middle character remaining: '%c' (no comparison needed)%n",
-                    deque.getFirst());
-        }
-
-        System.out.println("\n--- Phase 3: Conclusion ---\n");
-        System.out.println("Deque is now " + (deque.isEmpty() ? "empty" : "has one element"));
-        System.out.println("All front-rear pairs matched: " + allMatch);
+        System.out.println("+--------+--------+--------+");
+        System.out.println("All comparisons matched: " + allMatch);
 
         return allMatch;
     }
 
-    private static String dequeToString(Deque<Character> deque) {
-        StringBuilder sb = new StringBuilder("[");
-        int index = 0;
-        for (char c : deque) {
-            sb.append("'").append(c).append("'");
-            if (index < deque.size() - 1) {
-                sb.append(", ");
-            }
-            index++;
+
+    private static String linkedListToString(Node head) {
+        if (head == null) {
+            return "[]";
         }
+
+        StringBuilder sb = new StringBuilder("[");
+        Node current = head;
+
+        while (current != null) {
+            sb.append(current.data);
+            if (current.next != null) {
+                sb.append(" -> ");
+            }
+            current = current.next;
+        }
+
         sb.append("]");
         return sb.toString();
     }
 
+
+    private static void printLinkedListVisual(Node head) {
+        System.out.print("  Visual: ");
+        Node current = head;
+
+        while (current != null) {
+            System.out.print("[ " + current.data + " ]");
+            if (current.next != null) {
+                System.out.print(" → ");
+            }
+            current = current.next;
+        }
+        System.out.println(" → null");
+    }
+
+
+    private static int getPosition(Node head, Node target) {
+        int pos = 0;
+        Node current = head;
+        while (current != null) {
+            if (current == target) {
+                return pos;
+            }
+            current = current.next;
+            pos++;
+        }
+        return -1;
+    }
 
     private static void displayResult(String str, boolean isPalindrome) {
         System.out.print("\nResult: \"" + str + "\" is ");
