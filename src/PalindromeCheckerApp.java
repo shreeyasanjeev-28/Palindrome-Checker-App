@@ -1,107 +1,101 @@
+import java.util.Arrays;
+
 public class PalindromeCheckerApp {
 
+    private static final String INPUT_STRING = "A man a plan a canal Panama";
 
-    private static final String INPUT_STRING = "racecar";
 
     public static void main(String[] args) {
-        System.out.println("=== UC9: Recursive Palindrome Check ===\n");
+        System.out.println("=== UC10: Advanced Palindrome Check (Normalization) ===\n");
 
-        System.out.println("Input String: \"" + INPUT_STRING + "\"");
+        System.out.println("Original Input: \"" + INPUT_STRING + "\"");
 
-        String normalized = INPUT_STRING.toLowerCase();
+        System.out.println("\n--- Phase 1: String Normalization ---");
+        String normalized = normalizeString(INPUT_STRING);
         System.out.println("Normalized String: \"" + normalized + "\"");
+        System.out.println("Character Array: " + Arrays.toString(normalized.toCharArray()));
 
-        System.out.println("\n--- Phase 1: Recursive Palindrome Check ---");
-        boolean isPalindrome = isPalindromeRecursive(normalized, 0, normalized.length() - 1);
+        System.out.println("\n--- Phase 2: Two-Pointer Comparison ---");
+        boolean isPalindrome = checkPalindromeTwoPointer(normalized);
 
         displayResult(INPUT_STRING, isPalindrome);
-
-        System.out.println("\n--- Phase 2: Call Stack Visualization ---");
-        demonstrateCallStack(normalized);
 
         System.out.println("\nProgram exiting...");
     }
 
-    private static boolean isPalindromeRecursive(String str, int start, int end) {
-        // BASE CONDITION 1: If start and end meet or cross, it's a palindrome
-        if (start >= end) {
-            System.out.printf("  Base Case: start(%d) >= end(%d) → TRUE%n", start, end);
-            return true;
-        }
 
-        char startChar = str.charAt(start);
-        char endChar = str.charAt(end);
+    private static String normalizeString(String str) {
+        System.out.println("\nNormalization Steps:");
 
-        System.out.printf("  Recursive Case: comparing str[%d]='%c' with str[%d]='%c'%n",
-                start, startChar, end, endChar);
+        String step1 = str.toLowerCase();
+        System.out.printf("  Step 1 - Lowercase: \"%s\"%n", step1);
 
-        if (startChar != endChar) {
-            System.out.printf("  Mismatch: '%c' != '%c' → FALSE%n", startChar, endChar);
-            return false;
-        }
 
-        System.out.printf("  Match: '%c' == '%c' → Recursing with start=%d, end=%d%n",
-                startChar, endChar, start + 1, end - 1);
+        String step2 = step1.replaceAll("[^a-z0-9]", "");
+        System.out.printf("  Step 2 - Remove non-alphanumeric: \"%s\"%n", step2);
 
-        return isPalindromeRecursive(str, start + 1, end - 1);
+
+
+        return step2;
     }
 
-
-    private static void demonstrateCallStack(String str) {
-        System.out.println("\nCall Stack Execution for \"" + str + "\":\n");
-        System.out.println("┌─────────────────────────────────────────────────────────────────┐");
-        System.out.println("│                    CALL STACK (LIFO)                           │");
-        System.out.println("├─────────────────────────────────────────────────────────────────┤");
-        System.out.println("│                                                                 │");
-
-        int length = str.length();
-        int mid = length / 2;
-
-        for (int i = 0; i <= mid; i++) {
-            char startChar = str.charAt(i);
-            char endChar = str.charAt(length - 1 - i);
-            System.out.printf("│  PUSH: isPalindrome(str, start=%d, end=%d)  '%c' vs '%c'%n",
-                    i, length - 1 - i, startChar, endChar);
-        }
-
-        System.out.println("│                                                                 │");
-        System.out.println("│  ... (middle reached, now unwinding the stack) ...             │");
-        System.out.println("│                                                                 │");
-
-        for (int i = mid; i >= 0; i--) {
-            char startChar = str.charAt(i);
-            char endChar = str.charAt(length - 1 - i);
-            System.out.printf("│  POP:  isPalindrome(str, start=%d, end=%d)  '%c' == '%c' ✓%n",
-                    i, length - 1 - i, startChar, endChar);
-        }
-
-        System.out.println("│                                                                 │");
-        System.out.println("└─────────────────────────────────────────────────────────────────┘");
-        System.out.println("\nResult: All comparisons passed → PALINDROME");
-    }
-
-
-    private static boolean isPalindromeIterative(String str) {
+    private static boolean checkPalindromeTwoPointer(String str) {
+        char[] chars = str.toCharArray();
         int left = 0;
-        int right = str.length() - 1;
+        int right = chars.length - 1;
+
+        System.out.println("\nComparison Table:");
+        System.out.println("+--------+--------+--------+--------+");
+        System.out.println("| Left   | Right  | Match? | Status |");
+        System.out.println("+--------+--------+--------+--------+");
+
+        boolean allMatch = true;
+        int step = 0;
 
         while (left < right) {
-            if (str.charAt(left) != str.charAt(right)) {
-                return false;
+            char leftChar = chars[left];
+            char rightChar = chars[right];
+            step++;
+
+            boolean match = (leftChar == rightChar);
+            if (!match) {
+                allMatch = false;
             }
+
+            String status = match ? "Match" : "Mismatch!";
+            System.out.printf("| '%c'    | '%c'    | %-6s | %-7s |%n",
+                    leftChar, rightChar, match ? "✓" : "✗", status);
+
+            if (!match) {
+                System.out.printf("    → Failure: chars[%d]='%c' != chars[%d]='%c'%n",
+                        left, leftChar, right, rightChar);
+            }
+
             left++;
             right--;
         }
-        return true;
+
+        System.out.println("+--------+--------+--------+--------+");
+        System.out.println("All characters matched: " + allMatch);
+
+        return allMatch;
+    }
+
+    private static boolean checkPalindromeSimple(String str) {
+        String reversed = new StringBuilder(str).reverse().toString();
+        System.out.println("\nAlternative: StringBuilder Reverse Method");
+        System.out.printf("  Original: \"%s\"%n", str);
+        System.out.printf("  Reversed: \"%s\"%n", reversed);
+        return str.equals(reversed);
     }
 
     private static void displayResult(String str, boolean isPalindrome) {
         System.out.print("\nResult: \"" + str + "\" is ");
 
         if (isPalindrome) {
-            System.out.println("Palindrome");
+            System.out.println("a PALINDROME (ignoring spaces and case).");
         } else {
-            System.out.println("Not a Palindrome");
+            System.out.println("NOT a palindrome.");
         }
     }
 }
