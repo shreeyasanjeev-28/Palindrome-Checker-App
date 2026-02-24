@@ -1,101 +1,232 @@
-import java.util.Arrays;
-
 public class PalindromeCheckerApp {
 
-    private static final String INPUT_STRING = "A man a plan a canal Panama";
-
-
     public static void main(String[] args) {
-        System.out.println("=== UC10: Advanced Palindrome Check (Normalization) ===\n");
+        System.out.println("=== UC11: Object-Oriented Palindrome Checker ===\n");
 
-        System.out.println("Original Input: \"" + INPUT_STRING + "\"");
+        PalindromeChecker checker = new PalindromeChecker();
 
-        System.out.println("\n--- Phase 1: String Normalization ---");
-        String normalized = normalizeString(INPUT_STRING);
-        System.out.println("Normalized String: \"" + normalized + "\"");
-        System.out.println("Character Array: " + Arrays.toString(normalized.toCharArray()));
+        String[] testCases = {
+                "racecar",
+                "A man a plan a canal Panama",
+                "hello",
+                "level",
+                "Madam, I'm Adam",
+                "",
+                "a"
+        };
 
-        System.out.println("\n--- Phase 2: Two-Pointer Comparison ---");
-        boolean isPalindrome = checkPalindromeTwoPointer(normalized);
+        System.out.println("--- Testing PalindromeChecker ---\n");
 
-        displayResult(INPUT_STRING, isPalindrome);
+        for (String testCase : testCases) {
+            boolean result = checker.checkPalindrome(testCase);
+
+            displayResult(testCase, result);
+        }
 
         System.out.println("\nProgram exiting...");
     }
 
 
-    private static String normalizeString(String str) {
-        System.out.println("\nNormalization Steps:");
-
-        String step1 = str.toLowerCase();
-        System.out.printf("  Step 1 - Lowercase: \"%s\"%n", step1);
-
-
-        String step2 = step1.replaceAll("[^a-z0-9]", "");
-        System.out.printf("  Step 2 - Remove non-alphanumeric: \"%s\"%n", step2);
+    private static void displayResult(String input, boolean isPalindrome) {
+        String status = isPalindrome ? "PALINDROME" : "NOT a palindrome";
+        String displayInput = input.isEmpty() ? "(empty string)" : "\"" + input + "\"";
+        System.out.printf("  %-35s → %s%n", displayInput, status);
+    }
+}
 
 
 
-        return step2;
+class PalindromeChecker {
+
+
+    private Stack<Character> stack;  // Internal data structure for reversal
+
+
+    public PalindromeChecker() {
+        this.stack = new Stack<>();
     }
 
-    private static boolean checkPalindromeTwoPointer(String str) {
-        char[] chars = str.toCharArray();
-        int left = 0;
-        int right = chars.length - 1;
 
-        System.out.println("\nComparison Table:");
-        System.out.println("+--------+--------+--------+--------+");
-        System.out.println("| Left   | Right  | Match? | Status |");
-        System.out.println("+--------+--------+--------+--------+");
 
-        boolean allMatch = true;
-        int step = 0;
-
-        while (left < right) {
-            char leftChar = chars[left];
-            char rightChar = chars[right];
-            step++;
-
-            boolean match = (leftChar == rightChar);
-            if (!match) {
-                allMatch = false;
-            }
-
-            String status = match ? "Match" : "Mismatch!";
-            System.out.printf("| '%c'    | '%c'    | %-6s | %-7s |%n",
-                    leftChar, rightChar, match ? "✓" : "✗", status);
-
-            if (!match) {
-                System.out.printf("    → Failure: chars[%d]='%c' != chars[%d]='%c'%n",
-                        left, leftChar, right, rightChar);
-            }
-
-            left++;
-            right--;
+    public boolean checkPalindrome(String input) {
+        if (input == null) {
+            return false;
         }
 
-        System.out.println("+--------+--------+--------+--------+");
-        System.out.println("All characters matched: " + allMatch);
+        // Step 1: Normalize the input
+        String normalized = normalizeInput(input);
 
-        return allMatch;
+        // Step 2: Check using internal stack-based logic
+        return checkWithStack(normalized);
     }
 
-    private static boolean checkPalindromeSimple(String str) {
-        String reversed = new StringBuilder(str).reverse().toString();
-        System.out.println("\nAlternative: StringBuilder Reverse Method");
-        System.out.printf("  Original: \"%s\"%n", str);
-        System.out.printf("  Reversed: \"%s\"%n", reversed);
-        return str.equals(reversed);
+
+    private String normalizeInput(String input) {
+        // Convert to lowercase and remove non-alphanumeric characters
+        return input.toLowerCase().replaceAll("[^a-z0-9]", "");
     }
 
-    private static void displayResult(String str, boolean isPalindrome) {
-        System.out.print("\nResult: \"" + str + "\" is ");
+    boolean checkWithStack(String normalized) {
+        stack.clear();
 
-        if (isPalindrome) {
-            System.out.println("a PALINDROME (ignoring spaces and case).");
-        } else {
-            System.out.println("NOT a palindrome.");
+        for (int i = 0; i < normalized.length(); i++) {
+            char c = normalized.charAt(i);
+            stack.push(c);
         }
+
+        for (int i = 0; i < normalized.length(); i++) {
+            char originalChar = normalized.charAt(i);
+            char reversedChar = stack.pop();
+
+            if (originalChar != reversedChar) {
+                return false;  // Mismatch found
+            }
+        }
+
+        return true;
+    }
+
+
+    public PalindromeResult analyzePalindrome(String input) {
+        if (input == null) {
+            return new PalindromeResult(false, "", "", 0, false);
+        }
+
+        String normalized = normalizeInput(input);
+        boolean isPalindrome = checkWithStack(normalized);
+
+        return new PalindromeResult(
+                isPalindrome,
+                input,
+                normalized,
+                normalized.length(),
+                normalized.isEmpty()
+        );
+    }
+
+    public boolean isEmptyOrNull(String input) {
+        return input == null || input.trim().isEmpty();
+    }
+}
+
+class PalindromeResult {
+
+    private final boolean isPalindrome;
+    private final String originalInput;
+    private final String normalizedInput;
+    private final int length;
+    private final boolean wasEmpty;
+
+    public PalindromeResult(boolean isPalindrome, String originalInput,
+                            String normalizedInput, int length, boolean wasEmpty) {
+        this.isPalindrome = isPalindrome;
+        this.originalInput = originalInput;
+        this.normalizedInput = normalizedInput;
+        this.length = length;
+        this.wasEmpty = wasEmpty;
+    }
+
+    public boolean isPalindrome() {
+        return isPalindrome;
+    }
+
+    public String getOriginalInput() {
+        return originalInput;
+    }
+
+    public String getNormalizedInput() {
+        return normalizedInput;
+    }
+
+    public int getLength() {
+        return length;
+    }
+
+    public boolean wasEmpty() {
+        return wasEmpty;
+    }
+
+    @Override
+    public String toString() {
+        return String.format(
+                "PalindromeResult{isPalindrome=%s, original='%s', normalized='%s', length=%d, wasEmpty=%s}",
+                isPalindrome, originalInput, normalizedInput, length, wasEmpty
+        );
+    }
+}
+
+class Stack<T> {
+
+    private static final int DEFAULT_CAPACITY = 10;
+    private Object[] array;
+    private int size;
+
+    public Stack() {
+        this.array = new Object[DEFAULT_CAPACITY];
+        this.size = 0;
+    }
+
+    public void push(T element) {
+        ensureCapacity();
+        array[size++] = element;
+    }
+
+
+    @SuppressWarnings("unchecked")
+    public T pop() {
+        if (isEmpty()) {
+            throw new IllegalStateException("Stack is empty");
+        }
+        T element = (T) array[--size];
+        array[size] = null;  // Avoid memory leak
+        return element;
+    }
+
+
+    @SuppressWarnings("unchecked")
+    public T peek() {
+        if (isEmpty()) {
+            throw new IllegalStateException("Stack is empty");
+        }
+        return (T) array[size - 1];
+    }
+
+
+    public boolean isEmpty() {
+        return size == 0;
+    }
+
+
+    public int size() {
+        return size;
+    }
+
+
+    public void clear() {
+        for (int i = 0; i < size; i++) {
+            array[i] = null;
+        }
+        size = 0;
+    }
+
+    private void ensureCapacity() {
+        if (size >= array.length) {
+            Object[] newArray = new Object[array.length * 2];
+            System.arraycopy(array, 0, newArray, 0, size);
+            array = newArray;
+        }
+    }
+
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder("[");
+        for (int i = 0; i < size; i++) {
+            sb.append(array[i]);
+            if (i < size - 1) {
+                sb.append(", ");
+            }
+        }
+        sb.append("]");
+        return sb.toString();
     }
 }
