@@ -1,232 +1,270 @@
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.Stack;
+
+
 public class PalindromeCheckerApp {
 
-    public static void main(String[] args) {
-        System.out.println("=== UC11: Object-Oriented Palindrome Checker ===\n");
+      public static void main(String[] args) {
+        System.out.println("=== UC12: Strategy Pattern for Palindrome Checking ===\n");
 
         PalindromeChecker checker = new PalindromeChecker();
 
-        String[] testCases = {
+        PalindromeStrategy stackStrategy = new StackStrategy();
+        PalindromeStrategy dequeStrategy = new DequeStrategy();
+        PalindromeStrategy twoPointerStrategy = new TwoPointerStrategy();
+        PalindromeStrategy recursiveStrategy = new RecursiveStrategy();
+
+        String[] testInputs = {
                 "racecar",
                 "A man a plan a canal Panama",
                 "hello",
-                "level",
-                "Madam, I'm Adam",
-                "",
-                "a"
+                "level"
         };
 
-        System.out.println("--- Testing PalindromeChecker ---\n");
+        System.out.println("Available Strategies:");
+        System.out.println("  1. StackStrategy      – Uses Stack (LIFO) for reversal");
+        System.out.println("  2. DequeStrategy      – Uses Deque (double-ended queue)");
+        System.out.println("  3. TwoPointerStrategy – Uses char array with two pointers");
+        System.out.println("  4. RecursiveStrategy  – Uses recursion and call stack");
+        System.out.println();
 
-        for (String testCase : testCases) {
-            boolean result = checker.checkPalindrome(testCase);
+        for (String input : testInputs) {
+            System.out.println("─".repeat(60));
+            System.out.println("Input: \"" + input + "\"");
+            System.out.println("─".repeat(60));
 
-            displayResult(testCase, result);
+            checker.setStrategy(stackStrategy);
+            boolean result1 = checker.check(input);
+            System.out.printf("  StackStrategy:      %s (Data Structure: Stack)%n",
+                    result1 ? "PALINDROME ✓" : "NOT a palindrome ✗");
+
+            checker.setStrategy(dequeStrategy);
+            boolean result2 = checker.check(input);
+            System.out.printf("  DequeStrategy:      %s (Data Structure: Deque)%n",
+                    result2 ? "PALINDROME ✓" : "NOT a palindrome ✗");
+
+            checker.setStrategy(twoPointerStrategy);
+            boolean result3 = checker.check(input);
+            System.out.printf("  TwoPointerStrategy: %s (Data Structure: char[])%n",
+                    result3 ? "PALINDROME ✓" : "NOT a palindrome ✗");
+
+            checker.setStrategy(recursiveStrategy);
+            boolean result4 = checker.check(input);
+            System.out.printf("  RecursiveStrategy:  %s (Data Structure: Call Stack)%n",
+                    result4 ? "PALINDROME ✓" : "NOT a palindrome ✗");
         }
 
-        System.out.println("\nProgram exiting...");
-    }
-
-
-    private static void displayResult(String input, boolean isPalindrome) {
-        String status = isPalindrome ? "PALINDROME" : "NOT a palindrome";
-        String displayInput = input.isEmpty() ? "(empty string)" : "\"" + input + "\"";
-        System.out.printf("  %-35s → %s%n", displayInput, status);
+        System.out.println("\n" + "=".repeat(60));
+        System.out.println("Program exiting...");
     }
 }
 
+interface PalindromeStrategy {
 
 
-class PalindromeChecker {
+    boolean isPalindrome(String input);
 
 
-    private Stack<Character> stack;  // Internal data structure for reversal
+    String getName();
 
 
-    public PalindromeChecker() {
-        this.stack = new Stack<>();
-    }
+    String getDataStructure();
+}
 
 
+class StackStrategy implements PalindromeStrategy {
 
-    public boolean checkPalindrome(String input) {
-        if (input == null) {
+    @Override
+    public boolean isPalindrome(String input) {
+        if (input == null || input.isEmpty()) {
             return false;
         }
 
-        // Step 1: Normalize the input
-        String normalized = normalizeInput(input);
-
-        // Step 2: Check using internal stack-based logic
-        return checkWithStack(normalized);
-    }
-
-
-    private String normalizeInput(String input) {
-        // Convert to lowercase and remove non-alphanumeric characters
-        return input.toLowerCase().replaceAll("[^a-z0-9]", "");
-    }
-
-    boolean checkWithStack(String normalized) {
-        stack.clear();
+        String normalized = normalize(input);
+        Stack<Character> stack = new Stack<>();
 
         for (int i = 0; i < normalized.length(); i++) {
-            char c = normalized.charAt(i);
-            stack.push(c);
+            stack.push(normalized.charAt(i));
         }
 
         for (int i = 0; i < normalized.length(); i++) {
-            char originalChar = normalized.charAt(i);
-            char reversedChar = stack.pop();
-
-            if (originalChar != reversedChar) {
-                return false;  // Mismatch found
+            char original = normalized.charAt(i);
+            char reversed = stack.pop();
+            if (original != reversed) {
+                return false;
             }
         }
 
         return true;
     }
 
-
-    public PalindromeResult analyzePalindrome(String input) {
-        if (input == null) {
-            return new PalindromeResult(false, "", "", 0, false);
-        }
-
-        String normalized = normalizeInput(input);
-        boolean isPalindrome = checkWithStack(normalized);
-
-        return new PalindromeResult(
-                isPalindrome,
-                input,
-                normalized,
-                normalized.length(),
-                normalized.isEmpty()
-        );
-    }
-
-    public boolean isEmptyOrNull(String input) {
-        return input == null || input.trim().isEmpty();
-    }
-}
-
-class PalindromeResult {
-
-    private final boolean isPalindrome;
-    private final String originalInput;
-    private final String normalizedInput;
-    private final int length;
-    private final boolean wasEmpty;
-
-    public PalindromeResult(boolean isPalindrome, String originalInput,
-                            String normalizedInput, int length, boolean wasEmpty) {
-        this.isPalindrome = isPalindrome;
-        this.originalInput = originalInput;
-        this.normalizedInput = normalizedInput;
-        this.length = length;
-        this.wasEmpty = wasEmpty;
-    }
-
-    public boolean isPalindrome() {
-        return isPalindrome;
-    }
-
-    public String getOriginalInput() {
-        return originalInput;
-    }
-
-    public String getNormalizedInput() {
-        return normalizedInput;
-    }
-
-    public int getLength() {
-        return length;
-    }
-
-    public boolean wasEmpty() {
-        return wasEmpty;
+    @Override
+    public String getName() {
+        return "Stack Strategy";
     }
 
     @Override
-    public String toString() {
-        return String.format(
-                "PalindromeResult{isPalindrome=%s, original='%s', normalized='%s', length=%d, wasEmpty=%s}",
-                isPalindrome, originalInput, normalizedInput, length, wasEmpty
-        );
+    public String getDataStructure() {
+        return "Stack (LIFO)";
+    }
+
+    private String normalize(String input) {
+        return input.toLowerCase().replaceAll("[^a-z0-9]", "");
     }
 }
 
-class Stack<T> {
 
-    private static final int DEFAULT_CAPACITY = 10;
-    private Object[] array;
-    private int size;
-
-    public Stack() {
-        this.array = new Object[DEFAULT_CAPACITY];
-        this.size = 0;
-    }
-
-    public void push(T element) {
-        ensureCapacity();
-        array[size++] = element;
-    }
-
-
-    @SuppressWarnings("unchecked")
-    public T pop() {
-        if (isEmpty()) {
-            throw new IllegalStateException("Stack is empty");
-        }
-        T element = (T) array[--size];
-        array[size] = null;  // Avoid memory leak
-        return element;
-    }
-
-
-    @SuppressWarnings("unchecked")
-    public T peek() {
-        if (isEmpty()) {
-            throw new IllegalStateException("Stack is empty");
-        }
-        return (T) array[size - 1];
-    }
-
-
-    public boolean isEmpty() {
-        return size == 0;
-    }
-
-
-    public int size() {
-        return size;
-    }
-
-
-    public void clear() {
-        for (int i = 0; i < size; i++) {
-            array[i] = null;
-        }
-        size = 0;
-    }
-
-    private void ensureCapacity() {
-        if (size >= array.length) {
-            Object[] newArray = new Object[array.length * 2];
-            System.arraycopy(array, 0, newArray, 0, size);
-            array = newArray;
-        }
-    }
+class DequeStrategy implements PalindromeStrategy {
 
     @Override
-    public String toString() {
-        StringBuilder sb = new StringBuilder("[");
-        for (int i = 0; i < size; i++) {
-            sb.append(array[i]);
-            if (i < size - 1) {
-                sb.append(", ");
+    public boolean isPalindrome(String input) {
+        if (input == null || input.isEmpty()) {
+            return false;
+        }
+
+        String normalized = normalize(input);
+        Deque<Character> deque = new ArrayDeque<>();
+
+        for (int i = 0; i < normalized.length(); i++) {
+            deque.addLast(normalized.charAt(i));
+        }
+
+        while (deque.size() > 1) {
+            char front = deque.removeFirst();
+            char rear = deque.removeLast();
+            if (front != rear) {
+                return false;
             }
         }
-        sb.append("]");
-        return sb.toString();
+
+        return true;
+    }
+
+    @Override
+    public String getName() {
+        return "Deque Strategy";
+    }
+
+    @Override
+    public String getDataStructure() {
+        return "Deque (Double-Ended Queue)";
+    }
+
+    private String normalize(String input) {
+        return input.toLowerCase().replaceAll("[^a-z0-9]", "");
+    }
+}
+
+
+class TwoPointerStrategy implements PalindromeStrategy {
+
+    @Override
+    public boolean isPalindrome(String input) {
+        if (input == null || input.isEmpty()) {
+            return false;
+        }
+
+        String normalized = normalize(input);
+        char[] chars = normalized.toCharArray();
+        int left = 0;
+        int right = chars.length - 1;
+
+        while (left < right) {
+            if (chars[left] != chars[right]) {
+                return false;
+            }
+            left++;
+            right--;
+        }
+
+        return true;
+    }
+
+    @Override
+    public String getName() {
+        return "Two-Pointer Strategy";
+    }
+
+    @Override
+    public String getDataStructure() {
+        return "char[] (Array)";
+    }
+
+    private String normalize(String input) {
+        return input.toLowerCase().replaceAll("[^a-z0-9]", "");
+    }
+}
+
+class RecursiveStrategy implements PalindromeStrategy {
+
+    @Override
+    public boolean isPalindrome(String input) {
+        if (input == null || input.isEmpty()) {
+            return false;
+        }
+
+        String normalized = normalize(input);
+        return checkRecursive(normalized, 0, normalized.length() - 1);
+    }
+
+    private boolean checkRecursive(String str, int left, int right) {
+        if (left >= right) {
+            return true;
+        }
+
+        if (str.charAt(left) != str.charAt(right)) {
+            return false;
+        }
+
+        return checkRecursive(str, left + 1, right - 1);
+    }
+
+    @Override
+    public String getName() {
+        return "Recursive Strategy";
+    }
+
+    @Override
+    public String getDataStructure() {
+        return "Call Stack (Recursion)";
+    }
+
+    private String normalize(String input) {
+        return input.toLowerCase().replaceAll("[^a-z0-9]", "");
+    }
+}
+
+
+class PalindromeChecker {
+
+    private PalindromeStrategy strategy;
+
+
+    public void setStrategy(PalindromeStrategy strategy) {
+        this.strategy = strategy;
+    }
+
+
+    public PalindromeStrategy getStrategy() {
+        return strategy;
+    }
+
+
+    public boolean check(String input) {
+        if (strategy == null) {
+            throw new IllegalStateException("No strategy set. Call setStrategy() first.");
+        }
+        return strategy.isPalindrome(input);
+    }
+
+
+    public String getStrategyInfo() {
+        if (strategy == null) {
+            return "No strategy set";
+        }
+        return String.format("%s using %s",
+                strategy.getName(),
+                strategy.getDataStructure());
     }
 }
