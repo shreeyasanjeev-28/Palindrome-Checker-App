@@ -1,121 +1,100 @@
-import java.util.LinkedList;
-import java.util.Queue;
-import java.util.Stack;
+import java.util.ArrayDeque;
+import java.util.Deque;
 
 public class PalindromeCheckerApp {
-
 
     private static final String INPUT_STRING = "racecar";
 
 
     public static void main(String[] args) {
-        System.out.println("=== UC6: Queue + Stack Based Palindrome Check ===\n");
+        System.out.println("=== UC7: Deque-Based Palindrome Check ===\n");
 
         System.out.println("Input String: \"" + INPUT_STRING + "\"");
 
         String normalized = INPUT_STRING.toLowerCase();
         System.out.println("Normalized String: \"" + normalized + "\"");
 
-        boolean isPalindrome = checkPalindromeWithQueueAndStack(normalized);
+        boolean isPalindrome = checkPalindromeWithDeque(normalized);
 
         displayResult(INPUT_STRING, isPalindrome);
 
         System.out.println("\nProgram exiting...");
     }
 
+    private static boolean checkPalindromeWithDeque(String str) {
+        Deque<Character> deque = new ArrayDeque<>();
 
-    private static boolean checkPalindromeWithQueueAndStack(String str) {
-        Queue<Character> queue = new LinkedList<>();
-        Stack<Character> stack = new Stack<>();
+        System.out.println("\n--- Phase 1: Inserting Characters into Deque ---\n");
 
-        System.out.println("\n--- Phase 1: Populating Queue and Stack ---\n");
-
-        System.out.println("Enqueuing and Pushing all characters:");
+        System.out.println("Adding characters to Deque:");
         for (int i = 0; i < str.length(); i++) {
             char currentChar = str.charAt(i);
-            queue.offer(currentChar);
-            stack.push(currentChar);
-            System.out.printf("  '%c' → Enqueued to Queue | Pushed to Stack%n", currentChar);
+            deque.addLast(currentChar);
+            System.out.printf("  addLast('%c') → Deque: %s%n", currentChar, dequeToString(deque));
         }
 
-        System.out.println("\nQueue (FIFO) contents: " + queue);
-        System.out.println("Stack (LIFO) contents: " + stack);
+        System.out.println("\nDeque after insertion: " + dequeToString(deque));
+        System.out.println("Front element: '" + deque.getFirst() + "'");
+        System.out.println("Rear element: '" + deque.getLast() + "'");
 
-        System.out.println("\n--- Phase 2: Comparing Queue (FIFO) vs Stack (LIFO) ---\n");
-        System.out.println("Queue: First In → First Out (Front → Rear)");
-        System.out.println("Stack: Last In  → First Out (Top)");
+        System.out.println("\n--- Phase 2: Comparing Front vs Rear ---\n");
+        System.out.println("Deque: Double Ended Queue - can remove from both ends");
         System.out.println("\nComparison Table:");
-        System.out.println("+--------+--------+--------+--------+");
-        System.out.println("| Step   | Dequeue | Pop    | Match? |");
-        System.out.println("+--------+--------+--------+--------+");
+        System.out.println("+--------+--------+--------+--------+--------+");
+        System.out.println("| Step   | Front  | Rear   | Match? | Size   |");
+        System.out.println("+--------+--------+--------+--------+--------+");
 
         boolean allMatch = true;
         int step = 0;
 
-        while (!queue.isEmpty()) {
-            char queueChar = queue.poll();   // Dequeue from front (FIFO)
-            char stackChar = stack.pop();    // Pop from top (LIFO)
+        while (deque.size() > 1) {
+            char frontChar = deque.removeFirst();
+            char rearChar = deque.removeLast();
             step++;
 
-            boolean match = (queueChar == stackChar);
+            boolean match = (frontChar == rearChar);
             if (!match) {
                 allMatch = false;
             }
 
-            System.out.printf("| %-6d | '%c'     | '%c'    | %-6s |%n",
-                    step, queueChar, stackChar, match ? "✓" : "✗");
+            int remainingSize = deque.size();
+            System.out.printf("| %-6d | '%c'    | '%c'    | %-6s | %-6d |%n",
+                    step, frontChar, rearChar, match ? "✓" : "✗", remainingSize);
 
             if (!match) {
-                System.out.printf("    → Mismatch at step %d: Queue='%c' vs Stack='%c'%n",
-                        step, queueChar, stackChar);
+                System.out.printf("    → Mismatch: Front='%c' vs Rear='%c'%n",
+                        frontChar, rearChar);
             }
         }
 
-        System.out.println("+--------+--------+--------+--------+");
+        System.out.println("+--------+--------+--------+--------+--------+");
 
-        // STEP 3: Display conclusion
+        if (deque.size() == 1) {
+            System.out.printf("  → Single middle character remaining: '%c' (no comparison needed)%n",
+                    deque.getFirst());
+        }
+
         System.out.println("\n--- Phase 3: Conclusion ---\n");
-        System.out.println("Queue (FIFO) output order: ");
-        System.out.println("  → " + getQueueOrder(str));
-        System.out.println("Stack (LIFO) output order: ");
-        System.out.println("  → " + getStackOrder(str));
-        System.out.println("\nFor a palindrome, both orders should produce identical comparisons.");
-        System.out.println("All characters matched: " + allMatch);
+        System.out.println("Deque is now " + (deque.isEmpty() ? "empty" : "has one element"));
+        System.out.println("All front-rear pairs matched: " + allMatch);
 
         return allMatch;
     }
 
-    private static String getQueueOrder(String str) {
-        Queue<Character> queue = new LinkedList<>();
-        for (char c : str.toCharArray()) {
-            queue.offer(c);
-        }
-
-        StringBuilder sb = new StringBuilder();
-        while (!queue.isEmpty()) {
-            sb.append(queue.poll());
-            if (!queue.isEmpty()) {
-                sb.append(" → ");
+    private static String dequeToString(Deque<Character> deque) {
+        StringBuilder sb = new StringBuilder("[");
+        int index = 0;
+        for (char c : deque) {
+            sb.append("'").append(c).append("'");
+            if (index < deque.size() - 1) {
+                sb.append(", ");
             }
+            index++;
         }
+        sb.append("]");
         return sb.toString();
     }
 
-    private static String getStackOrder(String str) {
-        Stack<Character> stack = new Stack<>();
-        for (char c : str.toCharArray()) {
-            stack.push(c);
-        }
-
-        StringBuilder sb = new StringBuilder();
-        while (!stack.isEmpty()) {
-            sb.append(stack.pop());
-            if (!stack.isEmpty()) {
-                sb.append(" → ");
-            }
-        }
-        return sb.toString();
-    }
 
     private static void displayResult(String str, boolean isPalindrome) {
         System.out.print("\nResult: \"" + str + "\" is ");
